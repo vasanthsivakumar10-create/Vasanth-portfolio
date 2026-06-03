@@ -319,13 +319,13 @@ function initContactForm() {
   const form = document.getElementById('contact-form');
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const btn = form.querySelector('.btn-submit');
     const originalHTML = btn.innerHTML;
 
-    // Simulated submission animation
+    // Loading animation
     btn.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation: spin 0.8s linear infinite">
         <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
@@ -334,22 +334,42 @@ function initContactForm() {
     `;
     btn.disabled = true;
 
-    setTimeout(() => {
+    try {
+      const formData = new FormData(form);
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        btn.innerHTML = `
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Message Sent!
+        `;
+        btn.style.background = 'linear-gradient(135deg, #059669, #10b981)';
+      } else {
+        throw new Error('Submission failed');
+      }
+    } catch (error) {
       btn.innerHTML = `
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"/>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
-        Message Sent!
+        Failed to Send
       `;
-      btn.style.background = 'linear-gradient(135deg, #059669, #10b981)';
+      btn.style.background = 'linear-gradient(135deg, #dc2626, #ef4444)';
+    }
 
-      setTimeout(() => {
-        btn.innerHTML = originalHTML;
-        btn.style.background = '';
-        btn.disabled = false;
-        form.reset();
-      }, 2500);
-    }, 1500);
+    setTimeout(() => {
+      btn.innerHTML = originalHTML;
+      btn.style.background = '';
+      btn.disabled = false;
+      form.reset();
+    }, 3000);
   });
 }
 
